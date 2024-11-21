@@ -1,3 +1,6 @@
 namespace PlaylistManager.API.Models;
 
-public record DownloadRequest(string url, IEnumerable<string>? tags = null) : IVideoJobDetails { public string JobType => "Download Request"; }
+public record DownloadRequest(string Url, IEnumerable<string>? Tags = null) : IVideoJobDetails
+{
+    public string JobType => "Download Request";
+}

@@ -25,11 +25,11 @@ public class PlaylistRepository(IDbContext dbContext) : IPlaylistRepository
         left join tag_video tv on v.id = tv.videoId
         left join tag t on tv.tagId = t.id
         order by p.id, pe.entryorder", (playlist, video, tag) => new(playlist, new(video, tag))))
-            .GroupBy(p => p.playlist.id)
+            .GroupBy(p => p.playlist.Id)
             .Select((grp) =>
             {
                 var (playlist, _) = grp.First();
-                playlist.entries = VideoTagDTO.MapDTOs(grp.Select(dto => dto.vt)).ToList();
+                playlist.Entries = VideoTagDTO.MapDTOs(grp.Select(dto => dto.vt)).ToList();
                 return playlist;
             });
     }
@@ -46,11 +46,11 @@ public class PlaylistRepository(IDbContext dbContext) : IPlaylistRepository
         left join tag t on tv.tagId = t.id
         where p.id = @id
         order by pe.entryorder", (playlist, video, tag) => new(playlist, new(video, tag)), new { id }))
-            .GroupBy(p => p.playlist.id)
+            .GroupBy(p => p.playlist.Id)
             .Select((grp) =>
             {
                 var (playlist, _) = grp.First();
-                playlist.entries = VideoTagDTO.MapDTOs(grp.Select(dto => dto.vt)).ToList();
+                playlist.Entries = VideoTagDTO.MapDTOs(grp.Select(dto => dto.vt)).ToList();
                 return playlist;
             })
             .FirstOrDefault();
@@ -79,27 +79,27 @@ public class PlaylistRepository(IDbContext dbContext) : IPlaylistRepository
 
             var tasks = new List<Task>();
 
-            if (request?.toAdd?.Count > 0)
+            if (request?.ToAdd?.Count > 0)
             {
                 tasks.Add(conn.ExecuteAsync(@"
             INSERT INTO playlist_entry(playlistId, videoId, entryorder)
             VALUES (@playlistId, @videoId, @entryorder)
-        ", request.toAdd.Select(pe => new { playlistId, pe.videoId, pe.entryorder }), transaction: transaction));
+        ", request.ToAdd.Select(pe => new { playlistId, pe.VideoId, pe.Entryorder }), transaction: transaction));
             }
 
-            if (request?.toRemove?.Count > 0)
+            if (request?.ToRemove?.Count > 0)
             {
                 tasks.Add(conn.ExecuteAsync(@"
             DELETE FROM playlist_entry WHERE playlistId = @playlistId and videoId = @videoId
-        ", request.toRemove.Select(videoId => new { playlistId, videoId }), transaction: transaction));
+        ", request.ToRemove.Select(videoId => new { playlistId, videoId }), transaction: transaction));
             }
 
-            if (request?.toUpdate?.Count > 0)
+            if (request?.ToUpdate?.Count > 0)
             {
                 tasks.Add(conn.ExecuteAsync(@"
             UPDATE playlist_entry SET entryorder = @entryorder
             WHERE playlistId = @playlistId and videoId = @videoId 
-        ", request.toUpdate.Select(pe => new { playlistId, pe.videoId, pe.entryorder }), transaction: transaction));
+        ", request.ToUpdate.Select(pe => new { playlistId, pe.VideoId, pe.Entryorder }), transaction: transaction));
             }
 
             await Task.WhenAll(tasks);

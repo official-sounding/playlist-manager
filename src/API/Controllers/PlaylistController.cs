@@ -36,12 +36,12 @@ public class PlaylistController(IPlaylistRepository repo) : Controller
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Create([FromBody] PlaylistCreateRequest request)
     {
-        if (request?.title == null)
+        if (request?.Title == null)
         {
             return UnprocessableEntity("Required Field is null");
         }
         var result = await repo.CreateAsync(request);
-        return Created($"/api/playlist/{result.id}", result);
+        return Created($"/api/playlist/{result.Id}", result);
     }
 
     [HttpPut("{id:int}")]
@@ -75,7 +75,7 @@ public class PlaylistController(IPlaylistRepository repo) : Controller
         var toRemove = new List<long>();
 
         var newVideoIds = videoIds.Select((id, idx) => (id, idx)).ToDictionary();
-        var existingVideoIds = existing.entries.Select((v, idx) => (v.id, idx)).ToDictionary();
+        var existingVideoIds = existing.Entries.Select((v, idx) => (v.Id, idx)).ToDictionary();
 
 
         foreach (var (id, idx) in newVideoIds)

@@ -1,9 +1,9 @@
 namespace PlaylistManager.API.Models;
 
-public record QueueEntry(Guid id, IVideoJobDetails details, JobStatus status, DateTime queueTime, DateTime? startTime = null, DateTime? endTime = null)
+public record QueueEntry(Guid Id, IVideoJobDetails Details, JobStatus Status, DateTime QueueTime, DateTime? StartTime = null, DateTime? EndTime = null)
 {
     public override string ToString()
     {
-        return $"{{ id={id} status={status} type={details?.GetType()} }}";
+        return $"{{ id={Id} status={Status} type={Details?.GetType()} }}";
     }
 }

@@ -1,6 +1,5 @@
 using System.Data;
 using Dapper;
-using PlaylistManager.Data;
 using PlaylistManager.Data.Models;
 
 namespace PlaylistManager.Data.Repositories;
@@ -36,8 +35,8 @@ public class TagRepository(IDbContext dbContext) : ITagRepository
     public async Task<Tag> CreateAsync(TagCreateRequest request)
     {
         using var conn = dbContext.DbConnection;
-        var forDb = request with { title = request.title.ToLowerInvariant() };
-        var existing = await ByTitleAsync(conn, forDb.title);
+        var forDb = request with { Title = request.Title.ToLowerInvariant() };
+        var existing = await ByTitleAsync(conn, forDb.Title);
 
         if (existing != null)
         {

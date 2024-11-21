@@ -58,7 +58,7 @@ public partial class VideoService(YoutubeDLWrapper wrapper, IVideoRepository rep
 
         if (entry == null) return null;
 
-        var fullPath = Path.Combine(wrapper.OutputPath, entry.filename);
+        var fullPath = Path.Combine(wrapper.OutputPath, entry.Filename);
 
 
         try
@@ -83,8 +83,6 @@ public partial class VideoService(YoutubeDLWrapper wrapper, IVideoRepository rep
 
         return null;
     }
-
-
 
     public string BuildYouTubeUrl(string videoId) => $"https://youtu.be/{videoId}";
 }

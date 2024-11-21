@@ -86,7 +86,7 @@ app.MapControllers();
 app.MapHealthChecks("/api/health/ready");
 
 app.MapGet("/api/video/job/stream", async (
-  [FromServices] IVideoJobQueue queue,
+  [FromServices] IVideoJobLogStreamer queue,
   [FromServices] IHttpContextAccessor accessor,
   CancellationToken ct
 ) =>
@@ -95,11 +95,11 @@ app.MapGet("/api/video/job/stream", async (
     var LINE_END = $"{Environment.NewLine}{Environment.NewLine}";
     response.Headers[HeaderNames.ContentType] = "text/event-stream";
 
-    await queue.ConsumeLogAsync(ct, async (item) =>
+    await queue.ConsumeLogAsync(async (item) =>
     {
         await response.WriteAsync($"{JsonSerializer.Serialize(item)}{LINE_END}", ct);
         await response.Body.FlushAsync(ct);
-    });
+    }, ct);
 
     await response.WriteAsync($@"{{ ""type"":""end"" }} {LINE_END}", ct);
     await response.Body.FlushAsync(ct);

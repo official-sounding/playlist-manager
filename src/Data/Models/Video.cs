@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 
 namespace PlaylistManager.Data.Models;
 
@@ -12,22 +11,22 @@ public enum Service
 }
 
 //(System.Int64 id, System.String videoId, System.String filename, System.String title, System.String createdAt, System.String artist, System.Int64 duration, System.String uploadedAt)
-public record Video(long id, string videoId, string filename, string title, DateTime createdAt, string artist, long duration, DateTime? uploadedAt, Service service, ImmutableArray<Tag>? tags = null)
+public record Video(long Id, string VideoId, string Filename, string Title, DateTime CreatedAt, string Artist, long Duration, DateTime? UploadedAt, Service Service, ImmutableArray<Tag>? Tags = null)
 {
     private Video() : this(default, string.Empty, string.Empty, string.Empty, default, string.Empty, default, default, default) { }
-    public string VideoUrl => service switch
+    public string VideoUrl => Service switch
     {
-        Service.YouTube => $"https://youtu.be/{videoId}",
-        Service.Vimeo => $"https://vimeo.com/{videoId}",
+        Service.YouTube => $"https://youtu.be/{VideoId}",
+        Service.Vimeo => $"https://vimeo.com/{VideoId}",
         _ => string.Empty
     };
 
-    public string ThumbnailUrl => service switch
+    public string ThumbnailUrl => Service switch
     {
-        Service.YouTube => $"https://img.youtube.com/vi/{videoId}/default.jpg",
+        Service.YouTube => $"https://img.youtube.com/vi/{VideoId}/default.jpg",
         // Service.Vimeo => $"https://vumbnail.com/{videoId}",
         _ => string.Empty
     };
 }
 
-public record VideoCreateRequest(string videoId, string filename, string title, string artist, float? duration, DateTime? uploadedAt, Service service, IEnumerable<Tag>? tags = null);
+public record VideoCreateRequest(string VideoId, string Filename, string Title, string Artist, float? Duration, DateTime? UploadedAt, Service Service, IEnumerable<Tag>? Tags = null);

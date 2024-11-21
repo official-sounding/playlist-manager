@@ -11,23 +11,17 @@ public interface IVideoJobQueue
     public Guid Enqueue(IVideoJobDetails job);
     IEnumerable<QueueEntry> ConsumeBlocking(CancellationToken ct);
     public bool TryMarkComplete(Guid jobId, JobStatus status, [MaybeNullWhen(false)] out QueueEntry entry);
-    public bool TryGetJob(Guid jobId, [MaybeNullWhen(false)] out QueueStatus entry);
+    public bool TryGetJob(Guid jobId, [MaybeNullWhen(false)] out QueueStatusResponse entry);
     public IEnumerable<QueueEntry> GetAll();
     public void UpdateJob(Guid jobId, string update);
     public void CleanupOldJobs();
-
-    Task WriteLogAsync(QueueLog log);
-    Task ConsumeLogAsync(CancellationToken ct, Func<QueueLog, Task> consumer);
 }
 
 public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : IVideoJobQueue
 {
-    private readonly BlockingCollection<QueueEntry> jobQueue = new BlockingCollection<QueueEntry>();
-
-    private ImmutableHashSet<ChannelWriter<QueueLog>> writers = ImmutableHashSet<ChannelWriter<QueueLog>>.Empty;
-
-    private readonly ConcurrentDictionary<Guid, QueueEntry> jobDict = new ConcurrentDictionary<Guid, QueueEntry>();
-    private readonly ConcurrentDictionary<Guid, List<string>> jobDetails = new ConcurrentDictionary<Guid, List<string>>();
+    private readonly BlockingCollection<QueueEntry> jobQueue = [];
+    private readonly ConcurrentDictionary<Guid, QueueEntry> jobDict = new();
+    private readonly ConcurrentDictionary<Guid, List<string>> jobDetails = new();
 
     public Guid Enqueue(IVideoJobDetails job)
     {
@@ -46,8 +40,8 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
     {
         foreach (var qe in jobQueue.GetConsumingEnumerable(ct))
         {
-            var entry = qe with { status = JobStatus.Running, startTime = time.GetUtcNow().UtcDateTime };
-            jobDict.TryUpdate(entry.id, entry, qe);
+            var entry = qe with { Status = JobStatus.Running, StartTime = time.GetUtcNow().UtcDateTime };
+            jobDict.TryUpdate(entry.Id, entry, qe);
             yield return entry;
         }
     }
@@ -57,7 +51,7 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
         if (jobDict.TryGetValue(jobId, out var job) && job != null)
         {
             entry = job;
-            jobDict.TryUpdate(jobId, job with { status = status, endTime = time.GetUtcNow().UtcDateTime }, job);
+            jobDict.TryUpdate(jobId, job with { Status = status, EndTime = time.GetUtcNow().UtcDateTime }, job);
             return true;
         }
 
@@ -71,12 +65,12 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
         return jobDict.Select(j => j.Value);
     }
 
-    public bool TryGetJob(Guid jobId, [MaybeNullWhen(false)] out QueueStatus entry)
+    public bool TryGetJob(Guid jobId, [MaybeNullWhen(false)] out QueueStatusResponse entry)
     {
         if (jobDict.TryGetValue(jobId, out var job))
         {
             jobDetails.TryGetValue(jobId, out var details);
-            entry = new(job, details ?? new List<string>());
+            entry = new(job, details ?? []);
             return true;
         }
 
@@ -89,9 +83,9 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
         var jobsToRemove = new List<Guid>();
         foreach (var job in jobDict.Values)
         {
-            if (job != null && (time.GetUtcNow().UtcDateTime - job.endTime)?.TotalMinutes > 30)
+            if (job != null && (time.GetUtcNow().UtcDateTime - job.EndTime)?.TotalMinutes > 30)
             {
-                jobsToRemove.Add(job.id);
+                jobsToRemove.Add(job.Id);
             }
         }
 
@@ -106,28 +100,7 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
 
     public void UpdateJob(Guid jobId, string update)
     {
-        var details = jobDetails.GetOrAdd(jobId, new List<string>());
+        var details = jobDetails.GetOrAdd(jobId, []);
         details.Add(update);
-    }
-
-    public async Task WriteLogAsync(QueueLog log)
-    {
-        foreach (var writer in writers)
-        {
-            await writer.WriteAsync(log);
-        }
-    }
-
-    public async Task ConsumeLogAsync(CancellationToken ct, Func<QueueLog, Task> consumer)
-    {
-        var channel = Channel.CreateUnbounded<QueueLog>();
-        ImmutableInterlocked.Update(ref writers, (writers, item) => writers.Add(item), channel.Writer);
-
-        await foreach (var item in channel.Reader.ReadAllAsync(ct))
-        {
-            await consumer(item);
-        }
-
-        ImmutableInterlocked.Update(ref writers, (writers, item) => writers.Remove(item), channel.Writer);
     }
 }

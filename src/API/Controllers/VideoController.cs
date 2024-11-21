@@ -49,12 +49,12 @@ public class VideoController(IVideoRepository repo, ITagRepository tagRepo, Vide
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Create(VideoCreateRequest request)
     {
-        if (request?.videoId == null || request.filename == null || request.title == null)
+        if (request?.VideoId == null || request.Filename == null || request.Title == null)
         {
             return UnprocessableEntity("Required Field is null");
         }
         var result = await repo.AddAsync(request);
-        return Created($"/api/video/{result.id}", result);
+        return Created($"/api/video/{result.Id}", result);
     }
 
     [HttpPut("{id:long}")]
@@ -67,12 +67,12 @@ public class VideoController(IVideoRepository repo, ITagRepository tagRepo, Vide
         {
             return BadRequest("id is invalid");
         }
-        if (body?.videoId == null || body.filename == null || body.title == null)
+        if (body?.VideoId == null || body.Filename == null || body.Title == null)
         {
             return UnprocessableEntity("Required Field is null");
         }
 
-        var request = body with { id = id };
+        var request = body with { Id = id };
         await repo.UpdateAsync(request);
         return NoContent();
     }
@@ -105,7 +105,7 @@ public class VideoController(IVideoRepository repo, ITagRepository tagRepo, Vide
     public async Task<IActionResult> AddNewTagToVideo(long videoId, [FromBody] TagCreateRequest req)
     {
         var tag = await tagRepo.CreateAsync(req);
-        await repo.AddTagAsync(videoId, tag.id);
+        await repo.AddTagAsync(videoId, tag.Id);
 
         return Json(tag);
     }
@@ -130,16 +130,16 @@ public class VideoController(IVideoRepository repo, ITagRepository tagRepo, Vide
         }
 
         var id = jobQueue.Enqueue(req);
-        var result = new QueueResult($"/api/video/job/{id}", id);
-        return Accepted(result.uri, result);
+        var result = new EnqueueResponse($"/api/video/job/{id}", id);
+        return Accepted(result.Uri, result);
     }
 
     [HttpPost("import")]
     public IActionResult ImportFiles([FromBody] ImportRequest req)
     {
         var id = jobQueue.Enqueue(req);
-        var result = new QueueResult($"/api/video/job/{id}", id);
-        return Accepted(result.uri, result);
+        var result = new EnqueueResponse($"/api/video/job/{id}", id);
+        return Accepted(result.Uri, result);
     }
 
     [HttpGet("job")]
@@ -161,7 +161,7 @@ public class VideoController(IVideoRepository repo, ITagRepository tagRepo, Vide
 
     private async Task<bool> ValidateDownload(DownloadRequest req)
     {
-        var id = UrlIdExtractor.ExtractIdFromUrl(req.url);
+        var id = UrlIdExtractor.ExtractIdFromUrl(req.Url);
         var exists = id == null ? null : await repo.GetByYTIdAsync(id);
         return exists is null;
     }

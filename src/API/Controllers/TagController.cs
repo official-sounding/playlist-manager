@@ -33,12 +33,12 @@ public class TagController(ITagRepository repo) : Controller
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Create([FromBody] TagCreateRequest request)
     {
-        if (request.title == null)
+        if (request.Title == null)
         {
             return UnprocessableEntity("Required Field is null");
         }
         var result = await repo.CreateAsync(request);
-        return Created($"/api/tag/{result.id}", result);
+        return Created($"/api/tag/{result.Id}", result);
     }
 
     [HttpPut("{id:long}")]
@@ -51,12 +51,12 @@ public class TagController(ITagRepository repo) : Controller
         {
             return BadRequest("id is invalid");
         }
-        if (body.title == null)
+        if (body.Title == null)
         {
             return UnprocessableEntity("Required Field is null");
         }
 
-        var request = body with { id = id };
+        var request = body with { Id = id };
         await repo.UpdateAsync(request);
         return NoContent();
     }

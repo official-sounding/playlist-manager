@@ -35,14 +35,14 @@ public class VideoRepository(IDbContext dbContext) : IVideoRepository
             RETURNING *
         ", request);
 
-            if (request.tags is not null)
+            if (request.Tags is not null)
             {
-                await conn.ExecuteAsync("INSERT INTO tag_video (tagId,videoId) VALUES (@tagId, @videoId)", request.tags?.Select(t => new { tagId = t.id, videoId = video.id }));
+                await conn.ExecuteAsync("INSERT INTO tag_video (tagId,videoId) VALUES (@tagId, @videoId)", request.Tags?.Select(t => new { tagId = t.Id, videoId = video.Id }));
             }
 
 
             transaction.Commit();
-            return video with { tags = request.tags?.ToImmutableArray() };
+            return video with { Tags = request.Tags?.ToImmutableArray() };
         }
         catch
         {
@@ -95,10 +95,10 @@ public class VideoRepository(IDbContext dbContext) : IVideoRepository
             WHERE id = @id
             ", video, transaction: transaction);
 
-            await conn.ExecuteAsync("DELETE FROM tag_video where videoId = @id", new { video.id }, transaction: transaction);
-            if (video.tags is not null)
+            await conn.ExecuteAsync("DELETE FROM tag_video where videoId = @id", new { video.Id }, transaction: transaction);
+            if (video.Tags is not null)
             {
-                await conn.ExecuteAsync("INSERT INTO tag_video (tagId,videoId) VALUES (@tagId, @videoId)", video.tags?.Select(t => new { tagId = t.id, videoId = video.id }));
+                await conn.ExecuteAsync("INSERT INTO tag_video (tagId,videoId) VALUES (@tagId, @videoId)", video.Tags?.Select(t => new { tagId = t.Id, videoId = video.Id }));
             }
 
             transaction.Commit();
@@ -148,7 +148,7 @@ public record VideoTagDTO(Video video, Tag tag)
             .GroupBy(vt => vt.video)
             .Select(grp =>
             {
-                return grp.Key with { tags = grp.Select(vt => vt.tag).Where(t => t != null).ToImmutableArray() };
+                return grp.Key with { Tags = grp.Select(vt => vt.tag).Where(t => t != null).ToImmutableArray() };
             });
     }
 }

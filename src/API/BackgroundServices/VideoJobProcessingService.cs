@@ -19,13 +19,14 @@ public class VideoJobProcessingService(ILogger<VideoJobProcessingService> logger
             try
             {
                 await RunQueueItem(queueItem, stoppingToken);
-                queue.TryMarkComplete(queueItem.id, JobStatus.Success, out var success);
+                queue.TryMarkComplete(queueItem.Id, JobStatus.Success, out var success);
                 logger.LogInformation("Video Job {queueItem} completed successfully", success);
+                queue.CleanupOldJobs();
             }
             catch (Exception e)
             {
 
-                queue.TryMarkComplete(queueItem.id, JobStatus.Error, out var err);
+                queue.TryMarkComplete(queueItem.Id, JobStatus.Error, out var err);
                 logger.LogError(e, "Video Job {err} failed to process", err);
             }
         }
@@ -35,7 +36,7 @@ public class VideoJobProcessingService(ILogger<VideoJobProcessingService> logger
     private async Task RunQueueItem(QueueEntry item, CancellationToken ct)
     {
 
-        await (item.details switch
+        await (item.Details switch
         {
             DownloadRequest dlreq => DownloadVideo(item, dlreq, ct),
             ImportRequest imreq => ImportFiles(item, imreq, ct),
@@ -45,7 +46,7 @@ public class VideoJobProcessingService(ILogger<VideoJobProcessingService> logger
 
     private async Task ImportFiles(QueueEntry item, ImportRequest req, CancellationToken ct)
     {
-        var tagTasks = req.tags?
+        var tagTasks = req.Tags?
             .Where(t => !string.IsNullOrWhiteSpace(t))
             .Select(t => tagRepository.CreateAsync(new(t.Trim())))
         ?? Enumerable.Empty<Task<Tag>>();
@@ -53,18 +54,18 @@ public class VideoJobProcessingService(ILogger<VideoJobProcessingService> logger
         var tags = await Task.WhenAll(tagTasks);
 
 
-        foreach (var file in req.filenames)
+        foreach (var file in req.Filenames)
         {
             var success = await videoService.EnrichVideoAsync(file, tags, ct);
-            queue.UpdateJob(item.id, $"{file} enrich result: {success}");
+            queue.UpdateJob(item.Id, $"{file} enrich result: {success}");
         }
     }
 
     private async Task DownloadVideo(QueueEntry item, DownloadRequest req, CancellationToken ct)
     {
-        var tags = await Task.WhenAll(req.tags?.Select(t => tagRepository.CreateAsync(new(t))) ?? Enumerable.Empty<Task<Tag>>());
+        var tags = await Task.WhenAll(req.Tags?.Select(t => tagRepository.CreateAsync(new(t))) ?? Enumerable.Empty<Task<Tag>>());
 
-        var outputHandler = (string output) => queue.UpdateJob(item.id, output);
-        await videoService.DownloadVideoAsync(req.url, tags, outputHandler, ct);
+        var outputHandler = (string output) => queue.UpdateJob(item.Id, output);
+        await videoService.DownloadVideoAsync(req.Url, tags, outputHandler, ct);
     }
 }

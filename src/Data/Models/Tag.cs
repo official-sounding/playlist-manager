@@ -1,5 +1,5 @@
 namespace PlaylistManager.Data.Models;
 
-public record Tag(long id, string title, string createdAt);
+public record Tag(long Id, string Title, string CreatedAt);
 
-public record TagCreateRequest(string title);
+public record TagCreateRequest(string Title);
