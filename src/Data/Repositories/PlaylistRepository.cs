@@ -1,12 +1,15 @@
 using Dapper;
-using PlaylistManager.Data;
 using PlaylistManager.Data.Models;
+
+namespace PlaylistManager.Data.Repositories;
+
 
 public interface IPlaylistRepository
 {
     Task<IEnumerable<Playlist>> GetAllAsync();
     Task<Playlist?> GetByIdAsync(int id);
     Task<Playlist> CreateAsync(PlaylistCreateRequest request);
+    Task<Playlist?> UpdateEntriesAsync(int playlistId, PlaylistEntriesUpdateRequest request);
 
 }
 

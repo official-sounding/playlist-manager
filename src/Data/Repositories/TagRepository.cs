@@ -3,7 +3,10 @@ using Dapper;
 using PlaylistManager.Data;
 using PlaylistManager.Data.Models;
 
-public interface ITagRepository {
+namespace PlaylistManager.Data.Repositories;
+
+public interface ITagRepository
+{
     public Task<IEnumerable<Tag>> AllAsync();
     public Task<Tag?> ByIdAsync(long id);
     public Task<Tag> CreateAsync(TagCreateRequest req);
@@ -25,7 +28,7 @@ public class TagRepository(IDbContext dbContext) : ITagRepository
         return await conn.QueryFirstOrDefaultAsync<Tag>("select * from tag where id = @id", new { id });
     }
 
-    private async Task<Tag?> ByTitleAsync(IDbConnection conn, string title) 
+    private async Task<Tag?> ByTitleAsync(IDbConnection conn, string title)
     {
         return await conn.QueryFirstOrDefaultAsync<Tag>("select * from tag where title = @title", new { title });
     }
@@ -36,10 +39,11 @@ public class TagRepository(IDbContext dbContext) : ITagRepository
         var forDb = request with { title = request.title.ToLowerInvariant() };
         var existing = await ByTitleAsync(conn, forDb.title);
 
-        if(existing != null) {
+        if (existing != null)
+        {
             return existing;
         }
-        
+
         return await conn.QueryFirstAsync<Tag>(@"
             INSERT INTO tag (title) 
             VALUES (@title)

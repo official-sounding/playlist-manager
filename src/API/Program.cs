@@ -10,6 +10,7 @@ using PlaylistManager.API.Services;
 using PlaylistManager.API;
 using PlaylistManager.API.BackgroundServices;
 using PlaylistManager.API.Middleware;
+using PlaylistManager.Data.Repositories;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -60,7 +61,7 @@ builder.Services.AddSingleton<IVideoJobQueue, VideoJobQueue>();
 
 builder.Services.AddTransient<IVideoRepository, VideoRepository>();
 builder.Services.AddTransient<ITagRepository, TagRepository>();
-builder.Services.AddTransient<PlaylistRepository>();
+builder.Services.AddTransient<IPlaylistRepository, PlaylistRepository>();
 builder.Services.AddTransient<YoutubeDLWrapper>();
 builder.Services.AddTransient<VideoService>();
 

@@ -2,6 +2,7 @@
 using PlaylistManager.API.Models;
 using PlaylistManager.API.Services;
 using PlaylistManager.Data.Models;
+using PlaylistManager.Data.Repositories;
 
 namespace PlaylistManager.API.BackgroundServices;
 

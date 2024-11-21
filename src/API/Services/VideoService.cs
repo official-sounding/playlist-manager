@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using PlaylistManager.Data.Models;
+using PlaylistManager.Data.Repositories;
 
 namespace PlaylistManager.API.Services;
 
@@ -17,17 +18,6 @@ public partial class VideoService(YoutubeDLWrapper wrapper, IVideoRepository rep
     // end result, extract the contents of the square brackets next to the extension of the filename
     [GeneratedRegex(@".+\[([^\]]+)\]\.mp4$")]
     private static partial Regex filenameMapper();
-
-    [GeneratedRegex(@".*(?:youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=)([^#\&\?]*).*")]
-    private static partial Regex urlMapper();
-
-    public async Task<bool> ValidateDownload(string url, CancellationToken ct = default)
-    {
-        var id = ExtractIdFromUrl(url);
-        var exists = id == null ? null : await repo.GetByYTIdAsync(id);
-        return exists is null;
-    }
-
     public async Task<Video> DownloadVideoAsync(string url, IEnumerable<Tag> tags, Action<string> outputHandler, CancellationToken ct = default)
     {
         var dl = await wrapper.DownloadWithDataAsync(url, outputHandler, ct);
@@ -94,9 +84,19 @@ public partial class VideoService(YoutubeDLWrapper wrapper, IVideoRepository rep
         return null;
     }
 
-    public string? ExtractIdFromUrl(string url)
+
+
+    public string BuildYouTubeUrl(string videoId) => $"https://youtu.be/{videoId}";
+}
+
+public static partial class UrlIdExtractor
+{
+    [GeneratedRegex(@".*(?:youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=)([^#\&\?]*).*")]
+    private static partial Regex UrlMapper();
+
+    public static string? ExtractIdFromUrl(string url)
     {
-        var match = urlMapper().Match(url);
+        var match = UrlMapper().Match(url);
 
         if (match.Success)
         {
@@ -105,6 +105,4 @@ public partial class VideoService(YoutubeDLWrapper wrapper, IVideoRepository rep
 
         return null;
     }
-
-    public string BuildYouTubeUrl(string videoId) => $"https://youtu.be/{videoId}";
 }

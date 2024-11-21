@@ -1,11 +1,12 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using PlaylistManager.Data.Models;
+using PlaylistManager.Data.Repositories;
 
 namespace PlaylistManager.API.Controllers;
 
 [Route("/api/playlist")]
-public class PlaylistController(PlaylistRepository repo) : Controller
+public class PlaylistController(IPlaylistRepository repo) : Controller
 {
     [HttpGet("")]
     public async Task<IEnumerable<Playlist>> Index()

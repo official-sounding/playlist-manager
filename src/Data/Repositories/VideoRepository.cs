@@ -1,8 +1,9 @@
 using System.Collections.Immutable;
-using System.Linq;
 using Dapper;
-using PlaylistManager.Data;
 using PlaylistManager.Data.Models;
+
+namespace PlaylistManager.Data.Repositories;
+
 
 public interface IVideoRepository
 {

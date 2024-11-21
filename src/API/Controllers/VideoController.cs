@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using PlaylistManager.Data.Models;
 using PlaylistManager.API.Models;
+using PlaylistManager.API.Services;
+using PlaylistManager.Data.Repositories;
 
 namespace PlaylistManager.API.Controllers;
 
@@ -120,7 +122,7 @@ public class VideoController(IVideoRepository repo, ITagRepository tagRepo, Vide
     [HttpPost("download")]
     public async Task<IActionResult> DownloadFromUrl([FromBody] DownloadRequest req)
     {
-        var valid = await svc.ValidateDownload(req.url);
+        var valid = await ValidateDownload(req);
 
         if (!valid)
         {
@@ -155,5 +157,12 @@ public class VideoController(IVideoRepository repo, ITagRepository tagRepo, Vide
         }
 
         return NotFound();
+    }
+
+    private async Task<bool> ValidateDownload(DownloadRequest req)
+    {
+        var id = UrlIdExtractor.ExtractIdFromUrl(req.url);
+        var exists = id == null ? null : await repo.GetByYTIdAsync(id);
+        return exists is null;
     }
 }
