@@ -4,6 +4,8 @@ using YoutubeDLSharp;
 using YoutubeDLSharp.Metadata;
 using YoutubeDLSharp.Options;
 
+namespace PlaylistManager.API.Services;
+
 public class YoutubeDLWrapper
 {
     private readonly YTConfig config;

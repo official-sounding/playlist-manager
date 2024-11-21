@@ -2,6 +2,9 @@ using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Channels;
+using PlaylistManager.API.Models;
+
+namespace PlaylistManager.API.Services;
 
 public interface IVideoJobQueue
 {
@@ -41,7 +44,7 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
 
     public IEnumerable<QueueEntry> ConsumeBlocking(CancellationToken ct)
     {
-        foreach(var qe in jobQueue.GetConsumingEnumerable(ct))
+        foreach (var qe in jobQueue.GetConsumingEnumerable(ct))
         {
             var entry = qe with { status = JobStatus.Running, startTime = time.GetUtcNow().UtcDateTime };
             jobDict.TryUpdate(entry.id, entry, qe);
@@ -63,7 +66,8 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
         return false;
     }
 
-    public IEnumerable<QueueEntry> GetAll() {
+    public IEnumerable<QueueEntry> GetAll()
+    {
         return jobDict.Select(j => j.Value);
     }
 
@@ -108,7 +112,8 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
 
     public async Task WriteLogAsync(QueueLog log)
     {
-        foreach(var writer in writers) {
+        foreach (var writer in writers)
+        {
             await writer.WriteAsync(log);
         }
     }
@@ -118,33 +123,11 @@ public class VideoJobQueue(ILogger<VideoJobQueue> logger, TimeProvider time) : I
         var channel = Channel.CreateUnbounded<QueueLog>();
         ImmutableInterlocked.Update(ref writers, (writers, item) => writers.Add(item), channel.Writer);
 
-        await foreach (var item in channel.Reader.ReadAllAsync(ct)) {
+        await foreach (var item in channel.Reader.ReadAllAsync(ct))
+        {
             await consumer(item);
         }
 
-       ImmutableInterlocked.Update(ref writers, (writers, item) => writers.Remove(item), channel.Writer);
+        ImmutableInterlocked.Update(ref writers, (writers, item) => writers.Remove(item), channel.Writer);
     }
 }
-
-public interface IVideoJobDetails { 
-    string JobType { get; }
- }
-
-public enum JobStatus
-{
-    Queued,
-    Running,
-    Success,
-    Error
-}
-
-public record QueueEntry(Guid id, IVideoJobDetails details, JobStatus status, DateTime queueTime, DateTime? startTime = null, DateTime? endTime = null)
-{
-    public override string ToString()
-    {
-        return $"{{ id={id} status={status} type={details?.GetType()} }}";
-    }
-}
-
-public record QueueStatus(QueueEntry job, List<string> statusUpdates);
-public record QueueLog(Guid id, JobStatus status, DateTime date, string entry);

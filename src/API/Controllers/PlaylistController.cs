@@ -2,6 +2,8 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using PlaylistManager.Data.Models;
 
+namespace PlaylistManager.API.Controllers;
+
 [Route("/api/playlist")]
 public class PlaylistController(PlaylistRepository repo) : Controller
 {

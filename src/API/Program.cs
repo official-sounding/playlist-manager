@@ -5,6 +5,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
 using PlaylistManager.Data;
 using PlaylistManager.Migrations.Scripts;
+using PlaylistManager.API.HealthChecks;
+using PlaylistManager.API.Services;
+using PlaylistManager.API;
+using PlaylistManager.API.BackgroundServices;
+using PlaylistManager.API.Middleware;
+
 
 var builder = WebApplication.CreateBuilder(args);
 

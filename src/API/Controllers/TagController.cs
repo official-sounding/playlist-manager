@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using PlaylistManager.Data.Models;
 
+namespace PlaylistManager.API.Controllers;
+
 [Route("/api/tag")]
 public class TagController(ITagRepository repo) : Controller
 {
@@ -59,7 +61,7 @@ public class TagController(ITagRepository repo) : Controller
     }
 
     [HttpDelete("{id:int}")]
-    [ProducesResponseType(StatusCodes.Status404NotFound) ]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Delete(int id)
     {

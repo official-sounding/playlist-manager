@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using PlaylistManager.API.Services;
+
+namespace PlaylistManager.API.HealthChecks;
 
 public class YTDLHealthCheck(IOptions<YTConfig> options) : IHealthCheck
 {

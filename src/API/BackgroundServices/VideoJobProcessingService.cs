@@ -1,5 +1,10 @@
 
+using PlaylistManager.API.Models;
+using PlaylistManager.API.Services;
 using PlaylistManager.Data.Models;
+
+namespace PlaylistManager.API.BackgroundServices;
+
 public class VideoJobProcessingService(ILogger<VideoJobProcessingService> logger, IVideoJobQueue queue, VideoService videoService, ITagRepository tagRepository) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -41,7 +46,7 @@ public class VideoJobProcessingService(ILogger<VideoJobProcessingService> logger
     {
         var tagTasks = req.tags?
             .Where(t => !string.IsNullOrWhiteSpace(t))
-            .Select(t => tagRepository.CreateAsync(new(t.Trim()))) 
+            .Select(t => tagRepository.CreateAsync(new(t.Trim())))
         ?? Enumerable.Empty<Task<Tag>>();
 
         var tags = await Task.WhenAll(tagTasks);

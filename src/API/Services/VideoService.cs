@@ -1,6 +1,8 @@
 using System.Text.RegularExpressions;
 using PlaylistManager.Data.Models;
 
+namespace PlaylistManager.API.Services;
+
 public partial class VideoService(YoutubeDLWrapper wrapper, IVideoRepository repo)
 {
 

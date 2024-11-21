@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using PlaylistManager.Data.Models;
+using PlaylistManager.API.Models;
+
+namespace PlaylistManager.API.Controllers;
 
 [Route("/api/video")]
 public class VideoController(IVideoRepository repo, ITagRepository tagRepo, VideoService svc, IVideoJobQueue jobQueue) : Controller
@@ -154,7 +157,3 @@ public class VideoController(IVideoRepository repo, ITagRepository tagRepo, Vide
         return NotFound();
     }
 }
-
-public record DownloadRequest(string url, IEnumerable<string>? tags = null) : IVideoJobDetails { public string JobType => "Download Request"; }
-public record ImportRequest(IEnumerable<string> filenames, IEnumerable<string>? tags = null) : IVideoJobDetails { public string JobType => "Import Request"; }
-public record QueueResult(string uri, Guid jobId);
