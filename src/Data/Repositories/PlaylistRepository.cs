@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Dapper;
 using PlaylistManager.Data.Models;
 
@@ -18,7 +19,8 @@ public class PlaylistRepository(IDbContext dbContext) : IPlaylistRepository
     public async Task<IEnumerable<Playlist>> GetAllAsync()
     {
         using var conn = dbContext.DbConnection;
-        return (await conn.QueryAsync<Playlist, Video, Tag, PlaylistEntryDTO>(@"select p.*, v.*, t.*
+        return (await conn.QueryAsync<Playlist, Video, Tag, PlaylistEntryDTO>(@"
+        select p.*, v.*, t.*
         from playlist p
         left join playlist_entry pe on p.id = pe.playlistId
         left join video v on pe.videoId = v.id 
@@ -29,8 +31,7 @@ public class PlaylistRepository(IDbContext dbContext) : IPlaylistRepository
             .Select((grp) =>
             {
                 var (playlist, _) = grp.First();
-                playlist.Entries = VideoTagDTO.MapDTOs(grp.Select(dto => dto.vt)).ToList();
-                return playlist;
+                return playlist with { Entries = VideoTagDTO.MapDTOs(grp.Select(dto => dto.vt)).ToImmutableArray() };
             });
     }
 
@@ -50,8 +51,7 @@ public class PlaylistRepository(IDbContext dbContext) : IPlaylistRepository
             .Select((grp) =>
             {
                 var (playlist, _) = grp.First();
-                playlist.Entries = VideoTagDTO.MapDTOs(grp.Select(dto => dto.vt)).ToList();
-                return playlist;
+                return playlist with { Entries = VideoTagDTO.MapDTOs(grp.Select(dto => dto.vt)).ToImmutableArray() };
             })
             .FirstOrDefault();
     }

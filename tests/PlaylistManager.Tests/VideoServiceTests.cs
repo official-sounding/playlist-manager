@@ -1,3 +1,5 @@
+using PlaylistManager.API.Services;
+
 namespace PlaylistManager.Tests;
 
 [TestClass]
@@ -6,9 +8,10 @@ public class VideoServiceTests
     private VideoService? svc;
 
     [TestInitialize]
-    public void Setup() {
+    public void Setup()
+    {
 
-        svc = new VideoService(null, null);
+        svc = new VideoService(null!, null!);
     }
 
     [DataTestMethod]
