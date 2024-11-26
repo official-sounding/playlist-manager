@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using PlaylistManager.API.Models;
 using PlaylistManager.API.Services;
 using PlaylistManager.Data.Models;
 using PlaylistManager.Data.Repositories;
@@ -103,20 +104,93 @@ class MockPlaylistRepository : IPlaylistRepository
 [TestClass]
 public class PlaylistManagerServiceTests
 {
-    [MaybeNull]
-    private PlaylistManagerService svc;
+    private PlaylistManagerService svc = null!;
 
     [TestInitialize]
-    public void Setup()
+    public async Task Setup()
     {
         svc = new(new MockPlaylistRepository(), new MockVideoRepository());
+        await svc.InitializeCache();
     }
 
 
     [TestMethod]
-    public void Video_Add_Tests()
+    public async Task Video_Add_Test()
     {
+        var result = await svc.ApplyUpdate(1L, new PlaylistUpdateVideoAdd(103));
 
+        Assert.AreEqual(4, result.Entries.Length);
+        Assert.AreEqual(103L, result.Entries[3].Id);
+
+
+        var cached = svc.GetById(1L);
+        Assert.AreEqual(result, cached);
     }
 
+    [TestMethod]
+    public async Task Video_Add_Idempotent_Test()
+    {
+        var existing = svc.GetById(1L);
+        var result = await svc.ApplyUpdate(1L, new PlaylistUpdateVideoAdd(102));
+
+        Assert.AreEqual(3, result.Entries.Length);
+        Assert.AreEqual(existing, result);
+
+        var cached = svc.GetById(1L);
+        Assert.AreEqual(existing, cached);
+        Assert.AreEqual(result, cached);
+    }
+
+    [TestMethod]
+    public async Task Video_Add_Allow_Dupe_Test()
+    {
+        var result = await svc.ApplyUpdate(1L, new PlaylistUpdateVideoAdd(102, true));
+
+        Assert.AreEqual(4, result.Entries.Length);
+        Assert.AreEqual(100L, result.Entries[0].Id);
+        Assert.AreEqual(101L, result.Entries[1].Id);
+        Assert.AreEqual(102L, result.Entries[2].Id);
+        Assert.AreEqual(102L, result.Entries[3].Id);
+    }
+
+    [TestMethod]
+    public async Task Video_Remove_Test()
+    {
+        var result = await svc.ApplyUpdate(1L, new PlaylistUpdateVideoRemove(101));
+
+        Assert.AreEqual(2, result.Entries.Length);
+        Assert.AreEqual(100L, result.Entries[0].Id);
+        Assert.AreEqual(102L, result.Entries[1].Id);
+
+
+        var cached = svc.GetById(1L);
+        Assert.AreEqual(result, cached);
+    }
+
+    [TestMethod]
+    public async Task Video_Reorder_Test()
+    {
+        var result = await svc.ApplyUpdate(2L, new PlaylistUpdateVideoMove(105, 1));
+
+        Console.WriteLine(result.Entries.PrettyPrint());
+
+        Assert.AreEqual(4, result.Entries.Length);
+        Assert.AreEqual(104L, result.Entries[0].Id);
+        Assert.AreEqual(105L, result.Entries[1].Id);
+        Assert.AreEqual(102L, result.Entries[2].Id);
+        Assert.AreEqual(100L, result.Entries[3].Id);
+
+        var cached = svc.GetById(2L);
+        Assert.AreEqual(result, cached);
+    }
+}
+
+public static class EnumerableTestingExtensions
+{
+
+    public static string PrettyPrint<T>(this IEnumerable<T> enumerable)
+    {
+        var contents = string.Join(',', enumerable.Select(i => i?.ToString() ?? "<null>"));
+        return $"[{contents}]";
+    }
 }

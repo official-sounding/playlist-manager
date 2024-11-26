@@ -3,8 +3,10 @@ using System.Text;
 
 namespace PlaylistManager.Data.Models;
 
-public record Playlist(int Id, string Title, DateTime CreatedAt, ImmutableArray<Video>? Entries = null)
+public record Playlist(long Id, string Title, DateTime CreatedAt, ImmutableArray<Video> Entries)
 {
+    public Playlist(long Id, string Title, DateTime CreatedAt) : this(Id, Title, CreatedAt, []) { }
+
     public const string M3U_NEWLINE = "\r\n";
 
     public string ToM3U()
@@ -13,7 +15,7 @@ public record Playlist(int Id, string Title, DateTime CreatedAt, ImmutableArray<
         sb.Append("#EXTM3U");
         sb.Append(M3U_NEWLINE);
 
-        foreach (var video in Entries ?? [])
+        foreach (var video in Entries)
         {
             sb.Append($"#EXTINF:{video.Duration},{video.Title}{M3U_NEWLINE}{video.Filename}{M3U_NEWLINE}");
         }

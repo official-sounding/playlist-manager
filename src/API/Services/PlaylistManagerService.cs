@@ -8,19 +8,19 @@ namespace PlaylistManager.API.Services;
 public class PlaylistManagerService(IPlaylistRepository playlistRepository, IVideoRepository videoRepository)
 {
 
-    private Dictionary<int, Playlist> PlaylistCache = [];
+    private Dictionary<long, Playlist> PlaylistCache = [];
 
     public async Task InitializeCache()
     {
         PlaylistCache = (await playlistRepository.GetAllAsync()).ToDictionary(p => p.Id);
     }
 
-    public Playlist? GetById(int playlistId)
+    public Playlist? GetById(long playlistId)
     {
         return PlaylistCache.GetValueOrDefault(playlistId, null!);
     }
 
-    public async Task<Playlist> ApplyUpdate(int playlistId, IPlaylistUpdateRequest playlistUpdate)
+    public async Task<Playlist> ApplyUpdate(long playlistId, IPlaylistUpdateRequest playlistUpdate)
     {
         if (!PlaylistCache.TryGetValue(playlistId, out var playlist))
         {
@@ -41,28 +41,33 @@ public class PlaylistManagerService(IPlaylistRepository playlistRepository, IVid
 
     private async Task<Playlist> AddVideo(Playlist playlist, PlaylistUpdateVideoAdd videoAdd)
     {
-        var video = await videoRepository.GetByIdAsync(videoAdd.AddedVideoId) ?? throw new ArgumentException("videoID is invalide", nameof(videoAdd));
-        return playlist with { Entries = [.. playlist.Entries ?? [], video] };
+        var video = await videoRepository.GetByIdAsync(videoAdd.VideoId) ?? throw new ArgumentException("video ID is invalid", nameof(videoAdd));
+        if (!videoAdd.AllowDupe && playlist.Entries.Any(v => v.Id == video.Id))
+        {
+            return playlist;
+        }
+
+        return playlist with { Entries = [.. playlist.Entries, video] };
     }
 
     private async Task<Playlist> RemoveVideo(Playlist playlist, PlaylistUpdateVideoRemove videoRemove)
     {
-        var video = await videoRepository.GetByIdAsync(videoRemove.RemovedVideoId) ?? throw new ArgumentException("videoID is invalide", nameof(videoRemove));
+        var video = await videoRepository.GetByIdAsync(videoRemove.VideoId) ?? throw new ArgumentException("video ID is invalid", nameof(videoRemove));
 
-        return playlist with { Entries = playlist.Entries?.Where(e => e.Id != video.Id).ToImmutableArray() ?? [] };
+        return playlist with { Entries = playlist.Entries.Where(e => e.Id != video.Id).ToImmutableArray() };
     }
 
     private Playlist MoveVideo(Playlist playlist, PlaylistUpdateVideoMove videoMove)
     {
-        var video = playlist.Entries?.FirstOrDefault(e => e.Id == videoMove.MovedVideoId) ?? throw new ArgumentException("videoId is invalid", nameof(videoMove));
+        var video = playlist.Entries.FirstOrDefault(e => e.Id == videoMove.VideoId) ?? throw new ArgumentException("video ID is invalid", nameof(videoMove));
 
         ImmutableArray<Video> newEntries = [
-            ..(playlist.Entries ??[]).Where(e => e.Id != videoMove.MovedVideoId).Take(videoMove.Position),
+            ..playlist.Entries.Where(e => e.Id != videoMove.VideoId).Take(videoMove.Position),
             video,
-            ..(playlist.Entries ??[]).Where(e => e.Id != videoMove.MovedVideoId).Skip(videoMove.Position)
+            ..playlist.Entries.Where(e => e.Id != videoMove.VideoId).Skip(videoMove.Position).Where(e => e.Id != videoMove.VideoId)
             ];
 
-        return playlist;
+        return playlist with { Entries = newEntries };
     }
 }
 
