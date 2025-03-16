@@ -24,6 +24,8 @@ public record Playlist(long Id, string Title, DateTime CreatedAt, ImmutableArray
     }
 }
 
+public record PlaylistStorage(long Id, string Title, DateTime CreatedAt, ImmutableArray<IPlaylistUpdateRequest> Updates) { }
+
 public record PlaylistCreateRequest(string Title);
 public record PlaylistEntryChangeRequest(long VideoId, int Entryorder);
 

@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using PlaylistManager.API.Models;
 using PlaylistManager.Data.Models;
 using PlaylistManager.Data.Repositories;
 

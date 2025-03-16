@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using PlaylistManager.API.Models;
+using PlaylistManager.Data.Models;
 
 namespace PlaylistManager.Tests;
 

@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 
-namespace PlaylistManager.API.Models;
+namespace PlaylistManager.Data.Models;
 
 public enum PlaylistUpdateAction
 {
