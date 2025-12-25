@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using FluentMigrator.Runner;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
+using Microsoft.Extensions.Hosting.Systemd;
 using PlaylistManager.Data;
 using PlaylistManager.Migrations.Scripts;
 
@@ -62,8 +63,11 @@ builder.Services.AddTransient<VideoService>();
 builder.Services.AddHostedService<VideoJobProcessingService>();
 
 
+builder.Services.AddSystemd();
+
 
 var app = builder.Build();
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

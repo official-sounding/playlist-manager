@@ -1,0 +1,9 @@
+[Unit]
+Description=PlaylistManager
+
+[Service]
+Type=notify
+ExecStart=/opt/playlist-manager/app/PlaylistManager.API
+
+[Install]
+WantedBy=multi-user.target
