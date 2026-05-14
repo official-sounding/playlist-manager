@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 using FluentMigrator.Runner;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
-using Microsoft.Extensions.Hosting.Systemd;
 using PlaylistManager.Data;
 using PlaylistManager.Migrations.Scripts;
 
@@ -14,7 +13,12 @@ builder.Services.Configure<YTConfig>(builder.Configuration.GetSection("ytdl"));
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi(options =>
+{
+    // Specify the OpenAPI version to use
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
+});
+
 builder.Services.AddControllers().AddJsonOptions((opts) =>
 {
     opts.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
@@ -72,8 +76,7 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
 }
 
 app.UseMiddleware<OperationCanceledMiddleware>();
