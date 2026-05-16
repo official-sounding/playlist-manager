@@ -1,4 +1,4 @@
-import { ReactSearchAutocomplete } from 'react-search-autocomplete';
+import { ReactSearchAutocomplete } from '../reactSearchAutoComplete';
 import { useAppSelector } from '../../store';
 import { Video } from '../../model/video';
 
